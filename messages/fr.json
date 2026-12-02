@@ -4658,7 +4658,8 @@
       "table": "Tableau",
       "text": "Phrase de synthèse",
       "note": "Encadré",
-      "forecast": "Prévision"
+      "forecast": "Prévision",
+      "heatmap": "Carte de chaleur"
     },
     "needs": {
       "date": "Nécessite une colonne date",
@@ -4679,7 +4680,8 @@
       "table": "Lignes et colonnes avec seuils.",
       "text": "Une phrase avec des chiffres à jour.",
       "note": "Note en markdown avec badges de provenance.",
-      "forecast": "Prévision de la série par le moteur, avec intervalles."
+      "forecast": "Prévision de la série par le moteur, avec intervalles.",
+      "heatmap": "Deux catégories croisées, la couleur de la case suit la valeur."
     },
     "rows": "Lignes",
     "rowField": "Champ des lignes",
@@ -4940,7 +4942,17 @@
       "min": "Minimum",
       "max": "Maximum",
       "count": "Nombre"
-    }
+    },
+    "heatmap": "Carte de chaleur",
+    "heatmapRowField": "Lignes (y)",
+    "heatmapColumnField": "Colonnes (x)",
+    "heatmapCellMeasure": "Mesure des cases",
+    "heatmapRankBy": "Classer les lignes par",
+    "heatmapRankByCell": "La mesure des cases",
+    "heatmapHigherIs": "Une valeur élevée est",
+    "heatmapHigherIsNeutral": "Neutre",
+    "heatmapHigherIsBad": "Mauvaise (rouge)",
+    "heatmapHigherIsGood": "Bonne (vert)"
   },
   "biTemplate": {
     "title": "Créer depuis un modèle",

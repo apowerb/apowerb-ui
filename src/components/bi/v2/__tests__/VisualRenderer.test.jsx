@@ -28,6 +28,10 @@ const CASES = {
   pie: [{ type: "pie" }, { type: "pie", rows: [{ x: "A", value: 3 }, { x: "B", value: 7 }], meta }],
   diverging_bar: [{ type: "diverging_bar", x: "famille", series: [{ key: "v" }] }, { type: "diverging_bar", rows: famRows, meta }],
   waterfall: [{ type: "waterfall" }, { type: "waterfall", rows: [{ label: "a", value: 10, base: 0, kind: "start" }, { label: "b", value: 4, base: 10, kind: "increase" }], meta }],
+  heatmap: [
+    { type: "heatmap", x: "famille", y: "semaine", series: [{ key: "v" }] },
+    { type: "heatmap", rows: [{ x: "Cartons", y: "2026-07-06", value: 5, label: "5" }], heatmap: { x_values: ["Cartons"], y_values: ["2026-07-06"], min: 5, max: 5 }, meta },
+  ],
   table: [{ type: "table", x: "famille", columns: [{ key: "famille" }, { key: "v" }] }, { type: "table", rows: famRows, meta }],
   text: [{ type: "text" }, { type: "text", text: "Ventes de 12 k et 98 % de service." }],
   note: [{ type: "note" }, { type: "note", text: "- un **point**\n- `code`", badges: ["real", "simulated", "forecast"] }],
