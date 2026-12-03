@@ -975,6 +975,14 @@
       "min": "Minimum",
       "max": "Maximum",
       "count": "Count"
+    },
+    "legend": {
+      "good": "On target",
+      "warn": "To watch",
+      "bad": "Off threshold",
+      "total": "Total",
+      "increase": "Increase",
+      "decrease": "Decrease"
     }
   },
   "DashboardFilters": {

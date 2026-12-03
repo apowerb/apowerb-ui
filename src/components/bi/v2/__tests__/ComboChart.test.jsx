@@ -49,8 +49,8 @@ describe("ComboChart", () => {
   });
 
   it("shows a compact legend for several series", () => {
-    const { container } = draw();
-    expect(container.querySelectorAll(".recharts-legend-item").length).toBe(4);
+    const { getAllByTestId } = draw();
+    expect(getAllByTestId("legend-item")).toHaveLength(4);
   });
 
   it("fades bars to 0.55 under curves, keeps bar-only charts opaque", () => {

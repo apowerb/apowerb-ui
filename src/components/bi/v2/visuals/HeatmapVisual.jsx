@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useOptionalDashboardData } from "../DashboardDataContext";
 import { isIsoDate, resolveColor, shortDate } from "../format";
 import { EmptyState, useFormats } from "./shared";
+import { usedStatuses, useStatusItems, WithLegend } from "./ChartLegend";
 
 /**
  * Position of `value` on the colour scale: 0..1 (sequential, min → max) or
@@ -102,6 +103,7 @@ export default function HeatmapVisual({ visual, result }) {
   const valueTitle = axes.value_label || visual.series?.[0]?.label || measureKey || "";
 
   const cells = (result?.rows || []).filter((r) => r.value != null);
+  const statusItems = useStatusItems(usedStatuses(cells));
 
   const clickEntries = Object.entries(visual.click_filters || {});
   const clickable = Boolean(ctx?.crossFilter) && clickEntries.length > 0;
@@ -180,6 +182,7 @@ export default function HeatmapVisual({ visual, result }) {
   );
 
   return (
+    <WithLegend items={statusItems}>
     <div ref={ref} className="relative h-full min-h-0 w-full overflow-auto">
       <svg
         role="img"
@@ -324,5 +327,6 @@ export default function HeatmapVisual({ visual, result }) {
       </svg>
       {tip}
     </div>
+    </WithLegend>
   );
 }

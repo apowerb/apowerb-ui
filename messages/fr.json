@@ -975,6 +975,14 @@
       "min": "Minimum",
       "max": "Maximum",
       "count": "Nombre"
+    },
+    "legend": {
+      "good": "Dans l'objectif",
+      "warn": "À surveiller",
+      "bad": "Hors seuil",
+      "total": "Total",
+      "increase": "Hausse",
+      "decrease": "Baisse"
     }
   },
   "DashboardFilters": {

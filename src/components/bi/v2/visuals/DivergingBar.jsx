@@ -22,6 +22,7 @@ import {
   useFormats,
   useRowClick,
 } from "./shared";
+import { usedStatuses, useStatusItems, WithLegend } from "./ChartLegend";
 
 /** Bars around a zero baseline: positive and negative use different colours. */
 export default function DivergingBar({ visual, result }) {
@@ -30,13 +31,23 @@ export default function DivergingBar({ visual, result }) {
   const onRowClick = useRowClick(visual);
   const active = useActiveClickValue(visual);
   const formats = useFormats(visual);
+  const statusItems = useStatusItems(usedStatuses(rows, s ? [s.key] : []));
   if (rows.length === 0 || !s || !visual.x) return <EmptyState>—</EmptyState>;
   const label = s.label || s.key;
   const base = seriesColor(s.color, 0);
   const dim = (row) =>
     active != null && onRowClick && String(row?.[visual.x]) !== active ? 0.4 : 1;
 
+  // Threshold colours replace the sign colours when the measure has thresholds.
+  const items =
+    statusItems.length > 0
+      ? statusItems
+      : [
+          { key: "pos", color: "var(--v2-good)", label: `${label} \u2265 0`, shape: "square" },
+          { key: "neg", color: "var(--v2-bad)", label: `${label} < 0`, shape: "square" },
+        ];
   return (
+    <WithLegend items={items}>
     <ChartBox>
       <BarChart data={rows} margin={MARGIN} stackOffset="sign">
         <CartesianGrid {...GRID} />
@@ -82,5 +93,6 @@ export default function DivergingBar({ visual, result }) {
         </Bar>
       </BarChart>
     </ChartBox>
+    </WithLegend>
   );
 }

@@ -7,7 +7,6 @@ import {
   CartesianGrid,
   Cell,
   ComposedChart,
-  Legend,
   Line,
   ReferenceLine,
   Tooltip,
@@ -27,6 +26,7 @@ import {
   useFormats,
   useRowClick,
 } from "./shared";
+import { seriesItems, usedStatuses, useStatusItems, WithLegend } from "./ChartLegend";
 
 const DASH = "6 4";
 
@@ -81,6 +81,7 @@ export default function ComboChart({ visual, result, defaultMark = "bar" }) {
   const active = useActiveClickValue(visual);
   const formats = useFormats(visual);
   const uid = useId().replace(/[^\w]/g, "");
+  const statusItems = useStatusItems(usedStatuses(rows, series.map((s) => s.key)));
   if (rows.length === 0 || series.length === 0 || !visual.x) {
     return <EmptyState>—</EmptyState>;
   }
@@ -101,6 +102,7 @@ export default function ComboChart({ visual, result, defaultMark = "bar" }) {
     active != null && onRowClick && String(row?.[visual.x]) !== active ? 0.4 : 1;
 
   return (
+    <WithLegend items={[...seriesItems(series), ...statusItems]}>
     <ChartBox>
       <ComposedChart data={rows} margin={marginFor(result)}>
         <defs>
@@ -125,16 +127,6 @@ export default function ComboChart({ visual, result, defaultMark = "bar" }) {
           }
           isAnimationActive={false}
         />
-        {series.length > 1 && (
-          <Legend
-            iconType="circle"
-            iconSize={7}
-            verticalAlign="top"
-            align="right"
-            wrapperStyle={{ fontSize: 11, color: "var(--text-secondary)", paddingBottom: 4 }}
-            formatter={(v) => <span style={{ color: "var(--text-secondary)" }}>{labels[v] || v}</span>}
-          />
-        )}
         {ordered.map((s) => {
           const common = { dataKey: s.key, name: s.label, yAxisId: s.axis };
           if (s.mark === "bar") {
@@ -194,5 +186,6 @@ export default function ComboChart({ visual, result, defaultMark = "bar" }) {
         {referenceLinesOf(result)}
       </ComposedChart>
     </ChartBox>
+    </WithLegend>
   );
 }
