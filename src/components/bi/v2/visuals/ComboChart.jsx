@@ -17,6 +17,9 @@ import { resolveColor, rowColor, seriesColor } from "../format";
 import {
   AXIS,
   ChartBox,
+  axisTitle,
+  measureTitle,
+  TITLE_ROOM,
   EmptyState,
   GRID,
   MARGIN,
@@ -114,9 +117,26 @@ export default function ComboChart({ visual, result, defaultMark = "bar" }) {
         </defs>
         <CartesianGrid {...GRID} />
         <XAxis dataKey={visual.x} tickFormatter={formats.xTick} {...AXIS} minTickGap={28} tickMargin={6} />
-        <YAxis yAxisId="left" tickFormatter={formats.tick(series.find((s) => s.axis === "left")?.key)} width={44} tickCount={5} {...AXIS} axisLine={false} />
+        <YAxis
+          yAxisId="left"
+          tickFormatter={formats.tick(series.find((s) => s.axis === "left")?.key)}
+          width={44 + TITLE_ROOM}
+          tickCount={5}
+          {...AXIS}
+          axisLine={false}
+          label={axisTitle(measureTitle(series.filter((s) => s.axis === "left")))}
+        />
         {hasRight && (
-          <YAxis yAxisId="right" orientation="right" tickFormatter={formats.tick(series.find((s) => s.axis === "right")?.key)} width={44} tickCount={5} {...AXIS} axisLine={false} />
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            tickFormatter={formats.tick(series.find((s) => s.axis === "right")?.key)}
+            width={44 + TITLE_ROOM}
+            tickCount={5}
+            {...AXIS}
+            axisLine={false}
+            label={axisTitle(measureTitle(series.filter((s) => s.axis === "right")), "right")}
+          />
         )}
         <Tooltip
           content={<VisualTooltip labels={labels} fmt={formats.value} />}

@@ -15,6 +15,9 @@ import { resolveColor, rowColor, seriesColor, withPercent } from "../format";
 import {
   AXIS,
   ChartBox,
+  axisTitle,
+  measureTitle,
+  TITLE_ROOM,
   EmptyState,
   GRID,
   MARGIN,
@@ -80,7 +83,13 @@ export default function BarVisual({ visual, result, horizontal = false }) {
         <CartesianGrid {...GRID} vertical={horizontal} horizontal={!horizontal} />
         {horizontal ? (
           <>
-            <XAxis type="number" tickFormatter={formats.tick(series[0].key)} {...AXIS} />
+            <XAxis
+              type="number"
+              tickFormatter={formats.tick(series[0].key)}
+              {...AXIS}
+              height={30 + TITLE_ROOM}
+              label={axisTitle(measureTitle(series), "bottom")}
+            />
             <YAxis
               type="category"
               dataKey={visual.x}
@@ -92,7 +101,12 @@ export default function BarVisual({ visual, result, horizontal = false }) {
         ) : (
           <>
             <XAxis dataKey={visual.x} tickFormatter={formats.xTick} {...AXIS} minTickGap={12} />
-            <YAxis tickFormatter={formats.tick(series[0].key)} width={48} {...AXIS} />
+            <YAxis
+              tickFormatter={formats.tick(series[0].key)}
+              width={48 + TITLE_ROOM}
+              {...AXIS}
+              label={axisTitle(measureTitle(series))}
+            />
           </>
         )}
         <Tooltip

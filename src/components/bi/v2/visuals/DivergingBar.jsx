@@ -14,6 +14,8 @@ import { resolveColor, rowColor, seriesColor } from "../format";
 import {
   AXIS,
   ChartBox,
+  axisTitle,
+  TITLE_ROOM,
   EmptyState,
   GRID,
   MARGIN,
@@ -59,7 +61,7 @@ export default function DivergingBar({ visual, result }) {
           tickLine={false}
           axisLine={false}
         />
-        <YAxis tickFormatter={formats.tick(s.key)} width={48} {...AXIS} />
+        <YAxis tickFormatter={formats.tick(s.key)} width={48 + TITLE_ROOM} {...AXIS} label={axisTitle(label)} />
         <Tooltip
           content={<VisualTooltip labels={{ [s.key]: label }} fmt={formats.value} />}
           cursor={{ fill: "var(--bg-surface-hover)", opacity: 0.5 }}
