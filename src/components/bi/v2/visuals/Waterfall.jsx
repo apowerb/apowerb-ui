@@ -11,9 +11,8 @@ import {
   YAxis,
 } from "recharts";
 import { compact, resolveColor, signedCompact } from "../format";
-import { useTranslations } from "use-intl";
 import { AXIS, ChartBox, EmptyState, GRID, MARGIN, useFormats } from "./shared";
-import { WithLegend } from "./ChartLegend";
+import { WithLegend, useLegendText } from "./ChartLegend";
 
 const KIND_COLOR = {
   start: "var(--v2-accent)",
@@ -94,14 +93,14 @@ function WaterfallTooltip({ active, payload }) {
 
 export default function Waterfall({ result }) {
   const formats = useFormats();
-  const t = useTranslations("DashboardV2");
+  const text = useLegendText();
   const bars = buildWaterfallBars(result?.rows, formats.locale);
   if (bars.length === 0) return <EmptyState>—</EmptyState>;
   const kinds = new Set(bars.filter((b) => !result.rows.find((r) => r.label === b.label)?.color).map((b) => b.kind));
   const items = [
-    (kinds.has("start") || kinds.has("end")) && { key: "total", color: KIND_COLOR.start, label: t("legend.total"), shape: "square" },
-    kinds.has("increase") && { key: "inc", color: KIND_COLOR.increase, label: t("legend.increase"), shape: "square" },
-    kinds.has("decrease") && { key: "dec", color: KIND_COLOR.decrease, label: t("legend.decrease"), shape: "square" },
+    (kinds.has("start") || kinds.has("end")) && { key: "total", color: KIND_COLOR.start, label: text("total"), shape: "square" },
+    kinds.has("increase") && { key: "inc", color: KIND_COLOR.increase, label: text("increase"), shape: "square" },
+    kinds.has("decrease") && { key: "dec", color: KIND_COLOR.decrease, label: text("decrease"), shape: "square" },
   ].filter(Boolean);
   return (
     <WithLegend items={items}>

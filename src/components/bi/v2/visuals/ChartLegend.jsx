@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "use-intl";
+import { useDashboardLocale } from "../DashboardDataContext";
 
 const STATUSES = ["good", "warn", "bad"];
 
@@ -29,10 +29,25 @@ export function usedStatuses(rows, keys = null) {
   return STATUSES.filter((s) => seen.has(s));
 }
 
+/**
+ * Legend texts in the dashboard's language, like its titles and series labels:
+ * a French dashboard opened in an English UI keeps a French legend.
+ */
+export const LEGEND_TEXT = {
+  fr: { good: "Dans l'objectif", warn: "À surveiller", bad: "Hors seuil", total: "Total", increase: "Hausse", decrease: "Baisse" },
+  en: { good: "On target", warn: "To watch", bad: "Off threshold", total: "Total", increase: "Increase", decrease: "Decrease" },
+};
+
+/** `key => text` in the dashboard's language (English when the language is unknown). */
+export function useLegendText() {
+  const texts = LEGEND_TEXT[useDashboardLocale()] || LEGEND_TEXT.en;
+  return (key) => texts[key];
+}
+
 /** Legend entries of the statuses, with their meaning. */
 export function useStatusItems(statuses) {
-  const t = useTranslations("DashboardV2");
-  return statuses.map((s) => ({ key: `st-${s}`, color: `var(--v2-${s})`, label: t(`legend.${s}`), shape: "square" }));
+  const text = useLegendText();
+  return statuses.map((s) => ({ key: `st-${s}`, color: `var(--v2-${s})`, label: text(s), shape: "square" }));
 }
 
 function Swatch({ item }) {
