@@ -193,6 +193,38 @@ export default function VisualInspector({ editor, componentId }) {
         </>
       )}
 
+      {visual.type === "heatmap" && (
+        <Section title={t("heatmap")}>
+          <SelectField label={t("heatmapRowField")} value={visual.y} empty={t("none")} options={xOptions} onChange={(v) => update({ y: v }, "y")} error={err("y")} />
+          <SelectField label={t("heatmapColumnField")} value={visual.x} empty={t("none")} options={xOptions} onChange={(v) => update({ x: v }, "x")} error={err("x")} />
+          <SelectField
+            label={t("heatmapCellMeasure")}
+            value={visual.series?.[0]?.key}
+            empty={t("chooseMeasure")}
+            options={measures.map((m) => ({ value: m.name, label: m.label || m.name }))}
+            onChange={(v) => update({ series: v ? [{ ...(visual.series?.[0] || {}), key: v }] : [] }, "series")}
+            error={err("series") || err("key")}
+          />
+          <SelectField
+            label={t("heatmapRankBy")}
+            value={visual.rank_by}
+            empty={t("heatmapRankByCell")}
+            options={measures.map((m) => ({ value: m.name, label: m.label || m.name }))}
+            onChange={(v) => update({ rank_by: v || null }, "rank_by")}
+            error={err("rank_by")}
+          />
+          <SelectField label={t("sort")} value={visual.sort} empty={t("sortDefault")} options={SORTS.map((s) => ({ value: s, label: t(`sorts.${s}`) }))} onChange={(v) => update({ sort: v }, "sort")} />
+          <NumberField label={t("topN")} value={visual.top_n} min={1} max={500} onCommit={(v) => update({ top_n: v }, "top_n")} error={err("top_n")} />
+          <SelectField
+            label={t("heatmapHigherIs")}
+            value={visual.color_scale?.higher_is}
+            empty={t("heatmapHigherIsNeutral")}
+            options={[{ value: "bad", label: t("heatmapHigherIsBad") }, { value: "good", label: t("heatmapHigherIsGood") }]}
+            onChange={(v) => update({ color_scale: { ...(visual.color_scale || {}), higher_is: v || "neutral" } }, "color_scale")}
+          />
+        </Section>
+      )}
+
       {visual.type === "kpi" && (
         <Section title={t("kpi")}>
           <SelectField

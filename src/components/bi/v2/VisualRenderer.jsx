@@ -8,6 +8,7 @@ import BarVisual from "./visuals/BarVisual";
 import ComboChart from "./visuals/ComboChart";
 import DivergingBar from "./visuals/DivergingBar";
 import ForecastVisual from "./visuals/ForecastVisual";
+import HeatmapVisual from "./visuals/HeatmapVisual";
 import KpiTile from "./visuals/KpiTile";
 import LineVisual from "./visuals/LineVisual";
 import NoteBlock from "./visuals/NoteBlock";
@@ -62,6 +63,7 @@ const BODIES = {
   diverging_bar: DivergingBar,
   waterfall: Waterfall,
   forecast: ForecastVisual,
+  heatmap: HeatmapVisual,
   table: TableVisual,
   text: TextBlock,
   note: NoteBlock,

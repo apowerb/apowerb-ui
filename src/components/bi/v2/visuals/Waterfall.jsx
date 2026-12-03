@@ -11,7 +11,9 @@ import {
   YAxis,
 } from "recharts";
 import { compact, resolveColor, signedCompact } from "../format";
+import { useTranslations } from "use-intl";
 import { AXIS, ChartBox, EmptyState, GRID, MARGIN, useFormats } from "./shared";
+import { WithLegend } from "./ChartLegend";
 
 const KIND_COLOR = {
   start: "var(--v2-accent)",
@@ -92,9 +94,17 @@ function WaterfallTooltip({ active, payload }) {
 
 export default function Waterfall({ result }) {
   const formats = useFormats();
+  const t = useTranslations("DashboardV2");
   const bars = buildWaterfallBars(result?.rows, formats.locale);
   if (bars.length === 0) return <EmptyState>—</EmptyState>;
+  const kinds = new Set(bars.filter((b) => !result.rows.find((r) => r.label === b.label)?.color).map((b) => b.kind));
+  const items = [
+    (kinds.has("start") || kinds.has("end")) && { key: "total", color: KIND_COLOR.start, label: t("legend.total"), shape: "square" },
+    kinds.has("increase") && { key: "inc", color: KIND_COLOR.increase, label: t("legend.increase"), shape: "square" },
+    kinds.has("decrease") && { key: "dec", color: KIND_COLOR.decrease, label: t("legend.decrease"), shape: "square" },
+  ].filter(Boolean);
   return (
+    <WithLegend items={items}>
     <ChartBox>
       <BarChart data={bars} margin={{ ...MARGIN, top: 22 }}>
         <CartesianGrid {...GRID} />
@@ -122,5 +132,6 @@ export default function Waterfall({ result }) {
         </Bar>
       </BarChart>
     </ChartBox>
+    </WithLegend>
   );
 }

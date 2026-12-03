@@ -12,6 +12,7 @@ import {
   Layers,
   ArrowLeftRight,
   Footprints,
+  Grid3x3,
   TrendingUp,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ export const BLOCK_TYPES = [
   { type: "area", icon: AreaChart },
   { type: "pie", icon: PieChart },
   { type: "waterfall", icon: Footprints },
+  { type: "heatmap", icon: Grid3x3 },
   { type: "forecast", icon: TrendingUp },
   { type: "table", icon: Table2 },
   { type: "text", icon: Type },
@@ -121,6 +123,7 @@ export function blockNeeds(type, fields, measures = [], rowCount = null) {
   }
   if (!hasNumber) return "number";
   if (type === "kpi" || type === "text" || type === "waterfall") return null;
+  if (type === "heatmap") return fields.filter(isDimensionField).length >= 2 ? null : "dimension";
   return hasAxis ? null : "dimension";
 }
 
@@ -387,6 +390,18 @@ export function defaultVisual(type, dashboard, data, labels = {}, sourceName = n
         series: keys[0] ? [{ key: keys[0], mark: markFor(type), axis: "left" }] : [],
         ...(type === "hbar" || type === "pie" ? { sort: "value_desc", top_n: type === "pie" ? 8 : 10 } : {}),
       };
+    case "heatmap": {
+      const dims = fields.filter((f) => !isDateField(f) && isDimensionField(f));
+      return {
+        ...base,
+        title: keys[0] ? labelOf(keys[0]) : null,
+        y: dims[0]?.name ?? null,
+        x: (dims[1] || date)?.name ?? null,
+        series: keys[0] ? [{ key: keys[0] }] : [],
+        sort: "value_desc",
+        top_n: 25,
+      };
+    }
     case "forecast":
       return { ...base, title: labels.forecastTitle || null, forecast: forecastDefaults(fields) };
     case "waterfall": {
@@ -452,6 +467,15 @@ export function typeChangeChanges(visual, type, dashboard, data) {
     (visual.series || []).forEach((s) => cols.push({ key: s.key }));
     if (!cols.length) keys.slice(0, 4).forEach((k) => cols.push({ key: k }));
     changes.columns = cols;
+  } else if (type === "heatmap") {
+    const key = visual.series?.[0]?.key || visual.kpi?.measure || keys[0];
+    if (key) changes.series = [{ key }];
+    const dims = fields.filter((f) => isDimensionField(f) && f.name !== visual.x);
+    if (!visual.y && dims[0]) changes.y = dims[0].name;
+    if (!visual.x) {
+      const x = fields.find((f) => isDimensionField(f) && f.name !== (changes.y || visual.y));
+      if (x) changes.x = x.name;
+    }
   } else if (type === "forecast" && !visual.forecast) {
     changes.forecast = forecastDefaults(fields);
   } else if (type === "waterfall" && !(visual.steps || []).length) {

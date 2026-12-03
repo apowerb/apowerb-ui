@@ -6,7 +6,6 @@ import {
   CartesianGrid,
   Cell,
   LabelList,
-  Legend,
   ReferenceLine,
   Tooltip,
   XAxis,
@@ -25,6 +24,7 @@ import {
   useFormats,
   useRowClick,
 } from "./shared";
+import { seriesItems, usedStatuses, useStatusItems, WithLegend } from "./ChartLegend";
 
 /**
  * Vertical (`bar`) or horizontal (`hbar`) bars. A `_color_<key>` on a row
@@ -41,6 +41,7 @@ export default function BarVisual({ visual, result, horizontal = false }) {
   const onRowClick = useRowClick(visual);
   const active = useActiveClickValue(visual);
   const formats = useFormats(visual);
+  const statusItems = useStatusItems(usedStatuses(rows, series.map((s) => s.key)));
   if (rows.length === 0 || series.length === 0 || !visual.x) {
     return <EmptyState>—</EmptyState>;
   }
@@ -69,6 +70,7 @@ export default function BarVisual({ visual, result, horizontal = false }) {
     });
 
   return (
+    <WithLegend items={[...seriesItems(series), ...statusItems]}>
     <ChartBox>
       <BarChart
         data={rows}
@@ -97,14 +99,6 @@ export default function BarVisual({ visual, result, horizontal = false }) {
           content={<VisualTooltip labels={labels} fmt={formats.value} />}
           cursor={{ fill: "var(--bg-surface-hover)", opacity: 0.5 }}
         />
-        {series.length > 1 && (
-          <Legend
-            iconType="circle"
-            iconSize={8}
-            wrapperStyle={{ fontSize: 11, color: "var(--text-secondary)" }}
-            formatter={(v) => labels[v] || v}
-          />
-        )}
         {series.map((s) => (
           <Bar
             key={s.key}
@@ -146,5 +140,6 @@ export default function BarVisual({ visual, result, horizontal = false }) {
         {refs}
       </BarChart>
     </ChartBox>
+    </WithLegend>
   );
 }

@@ -975,6 +975,14 @@
       "min": "Minimum",
       "max": "Maximum",
       "count": "Count"
+    },
+    "legend": {
+      "good": "On target",
+      "warn": "To watch",
+      "bad": "Off threshold",
+      "total": "Total",
+      "increase": "Increase",
+      "decrease": "Decrease"
     }
   },
   "DashboardFilters": {
@@ -4658,7 +4666,8 @@
       "table": "Table",
       "text": "Summary sentence",
       "note": "Callout",
-      "forecast": "Forecast"
+      "forecast": "Forecast",
+      "heatmap": "Heatmap"
     },
     "needs": {
       "date": "Needs a date column",
@@ -4679,7 +4688,8 @@
       "table": "Rows and columns with thresholds.",
       "text": "A sentence with live figures.",
       "note": "Markdown note with provenance badges.",
-      "forecast": "Engine forecast of the series, with intervals."
+      "forecast": "Engine forecast of the series, with intervals.",
+      "heatmap": "Two categories crossed, the cell colour follows the value."
     },
     "rows": "Rows",
     "rowField": "Row field",
@@ -4940,7 +4950,17 @@
       "min": "Minimum",
       "max": "Maximum",
       "count": "Count"
-    }
+    },
+    "heatmap": "Heatmap",
+    "heatmapRowField": "Rows (y)",
+    "heatmapColumnField": "Columns (x)",
+    "heatmapCellMeasure": "Cell measure",
+    "heatmapRankBy": "Rank rows by",
+    "heatmapRankByCell": "The cell measure",
+    "heatmapHigherIs": "A high value is",
+    "heatmapHigherIsNeutral": "Neutral",
+    "heatmapHigherIsBad": "Bad (red)",
+    "heatmapHigherIsGood": "Good (green)"
   },
   "biTemplate": {
     "title": "Create from a template",
