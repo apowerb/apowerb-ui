@@ -19,6 +19,25 @@ export const MARGIN = { top: 16, right: 8, bottom: 0, left: 0 };
 export const marginFor = (result) =>
   (result?.reference_lines || []).some((l) => l?.label) ? { ...MARGIN, right: 72 } : MARGIN;
 
+/** Axis title naming what the value axis measures: the series labels, without repeats. */
+export const measureTitle = (series = []) =>
+  [...new Set(series.map((s) => s.label || s.key).filter(Boolean))].join(" / ");
+
+/** Extra room an axis needs for its title. */
+export const TITLE_ROOM = 16;
+
+/**
+ * Recharts `label` for an axis title: rotated along a Y axis (reading upwards on the
+ * left, downwards on the right), flat under an X axis. Nothing when there is no text.
+ */
+export function axisTitle(text, side = "left") {
+  if (!text) return undefined;
+  const style = { textAnchor: "middle", fill: "var(--text-muted)", fontSize: 11 };
+  if (side === "bottom") return { value: text, position: "insideBottom", offset: 0, style };
+  const right = side === "right";
+  return { value: text, angle: right ? 90 : -90, position: right ? "insideRight" : "insideLeft", offset: 4, style };
+}
+
 /** Fills its parent; recharts needs a sized box. */
 export function ChartBox({ children, minHeight = 120 }) {
   return (
