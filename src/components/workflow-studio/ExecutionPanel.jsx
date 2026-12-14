@@ -81,6 +81,23 @@ function InputBlock({ value, truncated, t }) {
   );
 }
 
+// What a classifier decided, and whether it read only the start of a long
+// text (the backend sends `truncated` and `original_length` only then).
+function ClassificationBlock({ classification, t, className = "text-[10px] th-text-ghost mt-0.5" }) {
+  if (!classification) return null;
+  const { label, confidence, uncertain, best_guess: bestGuess, truncated, original_length: length } = classification;
+  let decision;
+  if (!uncertain) decision = t("classified", { label, confidence });
+  else if (bestGuess) decision = t("classifiedUncertainGuess", { confidence, bestGuess });
+  else decision = t("classifiedUncertain", { confidence });
+  return (
+    <>
+      <p className={`${className} break-words`}>{decision}</p>
+      {truncated === true && length != null && <p className={className}>{t("classificationClipped", { length })}</p>}
+    </>
+  );
+}
+
 function ToolCallsBlock({ calls, t }) {
   if (!calls || calls.length === 0) return null;
   return (
@@ -305,7 +322,7 @@ export function errorText(t, error) {
   return error.detail || t("statusError");
 }
 
-function IterationRow({ innerId, status, duration, output, error, route, input, inputTruncated, toolCalls, asksQuestion, artifacts, reportedError, handledError, t }) {
+function IterationRow({ innerId, status, duration, output, error, route, classification, input, inputTruncated, toolCalls, asksQuestion, artifacts, reportedError, handledError, t }) {
   return (
     <div className="flex items-start gap-1.5 py-1 pl-3 border-l th-border-secondary">
       <StatusIcon status={status} size={11} />
@@ -315,6 +332,7 @@ function IterationRow({ innerId, status, duration, output, error, route, input, 
           {duration != null && <span className="th-text-ghost shrink-0">{t("duration", { ms: duration })}</span>}
         </div>
         {route && <p className="text-[10px] th-text-ghost">{t("routeTaken", { route })}</p>}
+        <ClassificationBlock classification={classification} t={t} className="text-[10px] th-text-ghost" />
         {error && <p className="text-[10px] text-red-400">{errorText(t, error)}</p>}
         <QuestionWarning show={asksQuestion} t={t} />
         <InputBlock value={input} truncated={inputTruncated} t={t} />
@@ -345,6 +363,7 @@ function TimelineEntry({ entry, label, t, retryOf, onRetryHere }) {
           {entry.status === "awaiting" && <p className="text-[10px] text-purple-300 mt-0.5">{td("panelWaiting")}</p>}
           {entry.replayed && <p className="text-[10px] th-text-ghost mt-0.5">{retryOf ? t("replayedBeforeFailure") : td("panelReplayed")}</p>}
           {entry.route && <p className="text-[10px] th-text-ghost mt-0.5">{t("routeTaken", { route: entry.route })}</p>}
+          <ClassificationBlock classification={entry.classification} t={t} />
           {entry.error && <p className="text-[10px] text-red-400 mt-0.5">{errorText(t, entry.error)}</p>}
           {onRetryHere && (
             <button
