@@ -30,11 +30,11 @@ function splitNodeId(nodeId) {
 }
 
 function blankEntry(id) {
-  return { id, status: "pending", type: null, duration: null, output: null, error: null, route: null, iterations: {}, capped: null, input: null, inputTruncated: null, toolCalls: null, asksQuestion: false, artifacts: null, reportedError: null, replayed: false };
+  return { id, status: "pending", type: null, duration: null, output: null, error: null, route: null, iterations: {}, capped: null, input: null, inputTruncated: null, toolCalls: null, classification: null, asksQuestion: false, artifacts: null, reportedError: null, replayed: false };
 }
 
 function blankInner(innerId) {
-  return { innerId, status: "pending", type: null, duration: null, output: null, error: null, route: null, input: null, inputTruncated: null, toolCalls: null, asksQuestion: false, artifacts: null, reportedError: null };
+  return { innerId, status: "pending", type: null, duration: null, output: null, error: null, route: null, input: null, inputTruncated: null, toolCalls: null, classification: null, asksQuestion: false, artifacts: null, reportedError: null };
 }
 
 // A run that failed or was cancelled sends no node_complete for the nodes
@@ -172,8 +172,8 @@ function errorOf(evt) {
 
 /**
  * What a node received (`node_input`, repeated on `node_complete` /
- * `node_error`) and, for an agent, the tools it called. An event without the
- * field keeps what an earlier one brought.
+ * `node_error`), for an agent the tools it called, and for a classifier what
+ * it decided. An event without the field keeps what an earlier one brought.
  */
 function applyTrace(entry, evt) {
   if (evt.input !== undefined) {
@@ -181,6 +181,7 @@ function applyTrace(entry, evt) {
     entry.inputTruncated = evt.input_truncated ? { length: evt.input_length ?? null } : null;
   }
   if (Array.isArray(evt.tool_calls)) entry.toolCalls = evt.tool_calls;
+  if (evt.classification && typeof evt.classification === "object") entry.classification = evt.classification;
 }
 
 function applyToEntry(entry, evt) {
