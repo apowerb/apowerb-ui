@@ -97,9 +97,15 @@ jobs:
       - name: Aucun identifiant libre sous src/
         run: node .github/scripts/lint-no-undef.mjs
 
-  e2e-mock:
-    name: Parcours joués (Playwright, backend simulé)
+  # Les parcours en deux lots, chacun sur sa machine avec son propre backend
+  # simulé (son état est en mémoire : deux workers ne peuvent pas le partager).
+  e2e-shards:
+    name: Parcours joués, lot ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -116,14 +122,14 @@ jobs:
       # Le navigateur seulement, pas les trois : la suite ne tourne que sur
       # Chromium et tirer Firefox et WebKit coûterait deux minutes par passage.
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
-      # Playwright démarre lui-même le backend simulé et le serveur Next
+      # Playwright démarre lui-même le backend simulé, construit l'app et la sert
       # (bloc `webServer` de la configuration). Aucun vrai backend, aucun LLM,
       # aucun identifiant : le parcours est joué de bout en bout et il est
       # reproductible.
       - name: Jouer les parcours
-        run: npx playwright test -c playwright.mock.config.js
+        run: npx playwright test -c playwright.mock.config.js --shard=${{ matrix.shard }}/2
 
       # Sans elles, un échec en CI n'est qu'une ligne : la trace se rejoue
       # (`npx playwright show-trace`), et les captures montrent l'écran.
@@ -131,8 +137,19 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-mock-results
+          name: e2e-mock-results-${{ matrix.shard }}
           path: |
             tests/e2e-mock/.results
             tests/e2e-mock/shots
           retention-days: 7
+
+  # Garde le nom de l'ancien contrôle unique, vert seulement si les deux lots
+  # le sont.
+  e2e-mock:
+    name: Parcours joués (Playwright, backend simulé)
+    needs: e2e-shards
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Les deux lots sont verts
+        run: test "${{ needs.e2e-shards.result }}" = success

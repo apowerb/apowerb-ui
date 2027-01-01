@@ -12,10 +12,11 @@ import { defineConfig } from "@playwright/test";
  * times. A suite whose first step is a paragraph of instructions is a suite
  * nobody runs.
  *
- * `next dev` and not `next build && next start`: `NEXT_PUBLIC_API_URL` is
- * inlined at BUILD time, so a build would have to be redone for the mock's
- * address and could not reuse the one the Build job already produces. The
- * screen under test is the same either way.
+ * In CI the app is built then served (`next build && next start`): the journeys
+ * no longer wait for `next dev` to compile each page on first visit, which made
+ * the whole suite twice as slow as build included. `NEXT_PUBLIC_API_URL` is
+ * inlined at BUILD time, so this build is its own, for the mock's address.
+ * Outside CI it stays `next dev`, quicker to iterate on.
  */
 
 const MOCK_PORT = 8100;
@@ -44,9 +45,11 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: `npx next dev -p ${APP_PORT}`,
+      command: process.env.CI
+        ? `npx next build && npx next start -p ${APP_PORT}`
+        : `npx next dev -p ${APP_PORT}`,
       url: `http://localhost:${APP_PORT}/login`,
-      timeout: 180_000,
+      timeout: 300_000,
       reuseExistingServer: !process.env.CI,
       stdout: "pipe",
       stderr: "pipe",

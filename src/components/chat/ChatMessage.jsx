@@ -34,7 +34,9 @@ import ReasoningTrail from "./ReasoningTrail";
 import InlineChart from "./InlineChart";
 import { isExplicitChartSpec } from "@/lib/chartSpec";
 import { deriveMessageStatus } from "@/lib/reasoningSteps";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+// PrismAsync : refractor et ses langages ne sont charges qu a l affichage d un bloc
+// de code, et non avec la page de chat.
+import { PrismAsync as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { formatDateTime } from "@/lib/datetime";
 

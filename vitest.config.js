@@ -6,6 +6,16 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
+    // jsdom coutait plus que les tests eux-memes : en `vmThreads` il est charge
+    // une fois par worker, chaque fichier gardant son propre contexte.
+    pool: "vmThreads",
+    // Sa version CommonJS fait `require()` d'un module ESM (refractor), ce que
+    // les pools vm refusent : le pre-bundle la convertit.
+    deps: {
+      optimizer: {
+        client: { enabled: true, include: ["react-syntax-highlighter"] },
+      },
+    },
     globals: true,
     setupFiles: ["./vitest.setup.js"],
     include: [

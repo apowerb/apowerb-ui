@@ -1,5 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
+import { ReadableStream, TransformStream, WritableStream } from "node:stream/web";
+
+// Le contexte vm (pool `vmThreads`) n'expose pas les flux web de Node, que les
+// tests du streaming SSE utilisent.
+globalThis.ReadableStream ??= ReadableStream;
+globalThis.WritableStream ??= WritableStream;
+globalThis.TransformStream ??= TransformStream;
 
 // i18n en test : on mocke next-intl pour résoudre via le vrai catalogue
 // messages/en.json. Ainsi les tests existants, qui assertent sur le texte
